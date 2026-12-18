@@ -940,18 +940,16 @@ function setKpiPct(elementId, pct) {
   node.classList.toggle('kpi-value-sm', text.length >= 9);
 }
 
-function updateMobileSummary(successPct, pulls, evText) {
-  const pctEl = el('msbPct');
-  const pullsEl = el('msbPulls');
-  const evEl = el('msbEv');
-  if (pctEl) pctEl.textContent = successPct >= 100 ? '100%' : `${successPct.toFixed(1)}%`;
-  if (pullsEl) pullsEl.textContent = `${pulls} pulls`;
-  if (evEl) evEl.textContent = `EV: ${evText}`;
+function updateMobileSummary(successPct) {
+  const oddsBadge = el('mobOddsBadge');
+  if (oddsBadge) {
+    oddsBadge.textContent = successPct >= 100 ? '100%' : `${successPct.toFixed(0)}%`;
+  }
 }
 
 function setMobileTab(tab) {
   document.body.dataset.mobileTab = tab;
-  document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+  document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === tab);
   });
   if (tab === 'odds') {
@@ -1088,14 +1086,9 @@ templatesModal.addEventListener('click', (e) => {
 });
 
 // Mobile Navigation & Steppers
-document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => setMobileTab(btn.dataset.tab));
 });
-
-const mobileSummaryBar = el('mobileSummaryBar');
-if (mobileSummaryBar) {
-  mobileSummaryBar.addEventListener('click', () => setMobileTab('odds'));
-}
 
 document.querySelectorAll('.mobile-stepper-btn[data-step-target]').forEach((btn) => {
   btn.addEventListener('click', () => {

@@ -30,19 +30,23 @@
       </div>
     </header>
 
-    <!-- MOBILE-ONLY LIVE SUMMARY BAR -->
-    <div id="mobileSummaryBar" class="mobile-summary-bar" role="button" tabindex="0" aria-label="View Odds Summary">
-      <div class="msb-main">
-        <span class="msb-label">Target Odds</span>
-        <strong id="msbPct" class="msb-pct">0.00%</strong>
-      </div>
-      <div class="msb-meta">
-        <span id="msbPulls">90 pulls</span>
-        <span class="msb-sep">•</span>
-        <span id="msbEv">EV: —</span>
-      </div>
-      <span class="msb-cta">Odds →</span>
-    </div>
+    <!-- MOBILE-ONLY STICKY TAB BAR (hidden on PC > 960px) -->
+    <nav id="mobileTopTabs" class="mobile-top-tabs" aria-label="Mobile Navigation">
+      <button type="button" class="mob-tab-btn active" data-tab="setup">
+        <span>⚔️ Setup</span>
+      </button>
+      <button type="button" class="mob-tab-btn" data-tab="targets">
+        <span>🎯 Targets</span>
+        <span id="mobTargetBadge" class="mob-tab-badge">1</span>
+      </button>
+      <button type="button" class="mob-tab-btn" data-tab="odds">
+        <span>✨ Odds</span>
+        <span id="mobOddsBadge" class="mob-tab-odds">0%</span>
+      </button>
+      <button type="button" class="mob-tab-btn" data-tab="luck">
+        <span>🍀 Luck</span>
+      </button>
+    </nav>
 
     <main class="main-grid">
       <!-- LEFT COLUMN: CONFIGURATION -->
@@ -92,11 +96,9 @@
           <div class="form-group">
             <label for="pullsInput">Total Pulls (Polls) Available</label>
             <div class="num-stepper">
-              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="-10" aria-label="Decrease pulls by 10">−10</button>
-              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="-1" aria-label="Decrease pulls by 1">−1</button>
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="-1" aria-label="Decrease pulls">−</button>
               <input id="pullsInput" type="number" inputmode="numeric" class="rpg-input" min="1" max="5000" value="90" />
-              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="1" aria-label="Increase pulls by 1">+1</button>
-              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="10" aria-label="Increase pulls by 10">+10</button>
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="1" aria-label="Increase pulls">+</button>
             </div>
             <div class="quick-pills">
               <button type="button" class="pill-btn" data-pulls="10">10</button>
@@ -264,11 +266,9 @@
             <div class="form-group">
               <label for="luckPullsInput">Pulls Used</label>
               <div class="num-stepper">
-                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="-10" aria-label="Decrease pulls used by 10">−10</button>
-                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="-1" aria-label="Decrease pulls used by 1">−</button>
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="-1" aria-label="Decrease pulls used">−</button>
                 <input id="luckPullsInput" type="number" inputmode="numeric" class="rpg-input" min="1" max="5000" value="50" />
-                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="1" aria-label="Increase pulls used by 1">+</button>
-                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="10" aria-label="Increase pulls used by 10">+10</button>
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="1" aria-label="Increase pulls used">+</button>
               </div>
             </div>
             <div class="form-group">
@@ -319,27 +319,6 @@
         </div>
       </section>
     </main>
-
-    <!-- MOBILE-ONLY BOTTOM NAVIGATION -->
-    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
-      <button type="button" class="mob-nav-btn active" data-tab="setup">
-        <span class="mob-nav-icon">⚔️</span>
-        <span class="mob-nav-label">Setup</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-tab="targets">
-        <span class="mob-nav-icon">🎯</span>
-        <span class="mob-nav-label">Targets</span>
-        <span id="mobTargetBadge" class="mob-nav-badge">1</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-tab="odds">
-        <span class="mob-nav-icon">✨</span>
-        <span class="mob-nav-label">Odds</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-tab="luck">
-        <span class="mob-nav-icon">🍀</span>
-        <span class="mob-nav-label">Luck</span>
-      </button>
-    </nav>
   </div>
 
   <!-- SAVED TEMPLATES MODAL -->

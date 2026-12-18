@@ -591,8 +591,7 @@ label {
 }
 
 /* MOBILE-ONLY ELEMENTS (hidden on PC/desktop > 960px) */
-.mobile-summary-bar,
-.mobile-bottom-nav,
+.mobile-top-tabs,
 .mobile-stepper-btn {
   display: none;
 }
@@ -608,32 +607,28 @@ label {
   }
 
   .app-shell {
-    padding: 10px 12px calc(86px + env(safe-area-inset-bottom));
+    padding: 10px 10px 28px;
   }
 
   /* Compact single-row header */
   .rpg-header {
-    padding: 10px 14px;
+    padding: 10px 12px;
     gap: 10px;
     margin-bottom: 10px;
   }
 
   .header-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 8px;
   }
 
   .rpg-header h1 {
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
 
   .subtitle {
-    font-size: 0.72rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 46vw;
+    display: none;
   }
 
   .header-actions {
@@ -646,63 +641,67 @@ label {
     font-size: 0.78rem;
   }
 
-  /* Sticky Live Odds Summary Bar */
-  .mobile-summary-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+  /* Single Sticky Mobile Tab Bar */
+  .mobile-top-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
     position: sticky;
-    top: 8px;
-    z-index: 25;
+    top: 6px;
+    z-index: 30;
     margin-bottom: 12px;
-    padding: 10px 14px;
-    background: rgba(15, 20, 36, 0.94);
-    border: 1px solid rgba(229, 184, 75, 0.5);
+    padding: 5px;
+    background: rgba(11, 15, 28, 0.96);
+    border: 1px solid rgba(229, 184, 75, 0.4);
     border-radius: 10px;
     backdrop-filter: blur(14px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
   }
 
-  .msb-main {
+  .mob-tab-btn {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .msb-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 38px;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
     color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
 
-  .msb-pct {
-    font-family: 'Cinzel', Georgia, serif;
-    font-size: 1.08rem;
+  .mob-tab-btn.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
     color: var(--gold-bright);
   }
 
-  .msb-meta {
-    display: flex;
+  .mob-tab-badge {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--emerald);
+    color: #06281e;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.76rem;
+    justify-content: center;
+  }
+
+  .mob-tab-odds {
+    font-size: 0.68rem;
     color: var(--emerald);
-    margin-left: auto;
-  }
-
-  .msb-sep {
-    color: var(--text-muted);
-  }
-
-  .msb-cta {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--gold);
-    white-space: nowrap;
+    font-weight: 800;
   }
 
   /* Mobile Tab Routing (no scrolling between tools) */
@@ -731,15 +730,14 @@ label {
     display: none !important;
   }
 
-  /* Hide redundant Calculate button on mobile since calculations are live */
   #btnCalculate {
     display: none;
   }
 
-  /* Panels & Forms */
+  /* Panels & Forms: stack form-row cleanly so inputs are full width */
   .rpg-panel {
-    padding: 14px;
-    border-radius: 12px;
+    padding: 14px 12px;
+    border-radius: 10px;
   }
 
   .panel-title-bar {
@@ -751,12 +749,14 @@ label {
     font-size: 1rem;
   }
 
-  .form-group {
-    margin-bottom: 12px;
+  .form-row {
+    flex-direction: column;
+    gap: 0;
   }
 
-  .form-row {
-    gap: 10px;
+  .form-group {
+    width: 100%;
+    margin-bottom: 12px;
   }
 
   /* Prevent iOS Safari zoom on input focus & ensure 44px touch target */
@@ -778,22 +778,23 @@ label {
     flex: 1;
     min-width: 0;
     text-align: center;
-    padding-left: 6px;
-    padding-right: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .mobile-stepper-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 42px;
+    flex-shrink: 0;
+    width: 42px;
     min-height: 44px;
-    padding: 0 8px;
+    padding: 0;
     background: rgba(30, 41, 59, 0.9);
     border: 1px solid rgba(229, 184, 75, 0.35);
     border-radius: 8px;
     color: var(--gold-bright);
-    font-size: 0.9rem;
+    font-size: 1.05rem;
     font-weight: 700;
     cursor: pointer;
     user-select: none;
@@ -808,35 +809,41 @@ label {
   }
 
   .quick-pills {
-    gap: 8px;
+    gap: 6px;
     margin-top: 6px;
   }
 
   .pill-btn {
-    padding: 7px 14px;
-    font-size: 0.84rem;
+    flex: 1;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.82rem;
     min-height: 36px;
   }
 
-  /* Compact Target Cards */
+  /* Target Cards: clean 2-row grid */
   .targets-header {
     flex-wrap: wrap;
     gap: 8px;
   }
 
   .target-card {
-    grid-template-columns: 1fr auto;
-    gap: 10px;
-    padding: 12px;
+    grid-template-columns: 1fr 84px auto;
+    gap: 8px;
+    padding: 10px;
   }
 
   .target-card > div:first-child {
     grid-column: 1 / -1;
   }
 
+  .target-card .mobile-stepper-btn {
+    width: 36px;
+  }
+
   .target-card .tgt-remove {
     min-height: 44px;
-    min-width: 44px;
+    min-width: 40px;
     justify-content: center;
   }
 
@@ -875,8 +882,12 @@ label {
   }
 
   .breakdown-item {
-    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .breakdown-item .mobile-stepper-btn {
+    width: 36px;
+    min-height: 38px;
   }
 
   .template-item {
@@ -886,84 +897,6 @@ label {
 
   .template-actions {
     justify-content: flex-end;
-  }
-
-  /* Fixed App-Style Bottom Navigation */
-  .mobile-bottom-nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(9, 12, 24, 0.96);
-    border-top: 1px solid rgba(229, 184, 75, 0.35);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
-  }
-
-  .mob-nav-btn {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 6px 4px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .mob-nav-btn.active {
-    background: var(--gold-dim);
-    color: var(--gold-bright);
-  }
-
-  .mob-nav-icon {
-    font-size: 1.15rem;
-    line-height: 1.1;
-  }
-
-  .mob-nav-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-
-  .mob-nav-badge {
-    position: absolute;
-    top: 3px;
-    right: calc(50% - 20px);
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--emerald);
-    color: #06281e;
-    font-size: 0.65rem;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 420px) {
-  .subtitle {
-    display: none;
-  }
-
-  .msb-meta {
-    display: none;
   }
 }
 
