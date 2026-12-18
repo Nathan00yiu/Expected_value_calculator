@@ -590,67 +590,293 @@ label {
   color: var(--text-main);
 }
 
-/* MOBILE RESPONSIVE */
-@media (max-width: 640px) {
-  .app-shell {
-    padding: 12px 10px 32px;
+/* MOBILE-ONLY ELEMENTS (hidden on PC/desktop > 960px) */
+.mobile-summary-bar,
+.mobile-bottom-nav,
+.mobile-stepper-btn {
+  display: none;
+}
+
+.num-stepper {
+  display: contents;
+}
+
+/* MOBILE-ONLY REDESIGN (<= 960px) — PC (> 960px) remains untouched */
+@media (max-width: 960px) {
+  body {
+    background-attachment: scroll;
   }
 
+  .app-shell {
+    padding: 10px 12px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  /* Compact single-row header */
   .rpg-header {
-    flex-wrap: wrap;
-    padding: 14px 16px;
-    gap: 12px;
+    padding: 10px 14px;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
   }
 
   .rpg-header h1 {
-    font-size: 1.25rem;
+    font-size: 1.05rem;
+  }
+
+  .subtitle {
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 46vw;
   }
 
   .header-actions {
-    margin-left: 0;
-    width: 100%;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .header-actions .rpg-btn {
-    width: 100%;
-    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.78rem;
   }
 
+  /* Sticky Live Odds Summary Bar */
+  .mobile-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 8px;
+    z-index: 25;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: rgba(15, 20, 36, 0.94);
+    border: 1px solid rgba(229, 184, 75, 0.5);
+    border-radius: 10px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .msb-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .msb-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .msb-pct {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 1.08rem;
+    color: var(--gold-bright);
+  }
+
+  .msb-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--emerald);
+    margin-left: auto;
+  }
+
+  .msb-sep {
+    color: var(--text-muted);
+  }
+
+  .msb-cta {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* Mobile Tab Routing (no scrolling between tools) */
+  body[data-mobile-tab="setup"] .results-panel,
+  body[data-mobile-tab="setup"] .config-panel .targets-section,
+  body[data-mobile-tab="setup"] #poolRuleGroup,
+  body[data-mobile-tab="setup"] #poolHitsGroup {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="targets"] .results-panel {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="targets"] .config-panel > *:not(.targets-section):not(#poolRuleGroup):not(#poolHitsGroup) {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="odds"] .config-panel,
+  body[data-mobile-tab="luck"] .config-panel {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="odds"] .results-panel .tab-bar,
+  body[data-mobile-tab="luck"] .results-panel .tab-bar {
+    display: none !important;
+  }
+
+  /* Hide redundant Calculate button on mobile since calculations are live */
+  #btnCalculate {
+    display: none;
+  }
+
+  /* Panels & Forms */
   .rpg-panel {
-    padding: 16px 14px;
+    padding: 14px;
+    border-radius: 12px;
   }
 
-  .panel-title-bar,
+  .panel-title-bar {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+
+  .panel-title-bar h2 {
+    font-size: 1rem;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-row {
+    gap: 10px;
+  }
+
+  /* Prevent iOS Safari zoom on input focus & ensure 44px touch target */
+  .rpg-input {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 9px 12px;
+  }
+
+  /* Touch-friendly +/- Stepper Controls */
+  .num-stepper {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .num-stepper .rpg-input {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .mobile-stepper-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    min-height: 44px;
+    padding: 0 8px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(229, 184, 75, 0.35);
+    border-radius: 8px;
+    color: var(--gold-bright);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-stepper-btn:active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    transform: scale(0.96);
+  }
+
+  .quick-pills {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .pill-btn {
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    min-height: 36px;
+  }
+
+  /* Compact Target Cards */
   .targets-header {
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .tab-bar {
-    width: 100%;
-  }
-
-  .tab-btn {
-    flex: 1;
-    text-align: center;
-    padding: 8px 10px;
-    font-size: 0.84rem;
-  }
-
-  .rpg-input {
-    font-size: 1rem;
-  }
-
-  .milestones-bar {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .target-card {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 12px;
   }
 
   .target-card > div:first-child {
     grid-column: 1 / -1;
+  }
+
+  .target-card .tgt-remove {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  /* Compact KPI & Milestones Grid on Mobile */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-card {
+    padding: 10px 12px;
+  }
+
+  .kpi-primary {
+    grid-column: 1 / -1;
+  }
+
+  .kpi-value {
+    font-size: 1.35rem;
+  }
+
+  .kpi-value-sm {
+    font-size: 1.05rem;
+  }
+
+  .milestones-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chart-box {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .breakdown-item {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .template-item {
@@ -660,6 +886,84 @@ label {
 
   .template-actions {
     justify-content: flex-end;
+  }
+
+  /* Fixed App-Style Bottom Navigation */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(9, 12, 24, 0.96);
+    border-top: 1px solid rgba(229, 184, 75, 0.35);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
+  }
+
+  .mob-nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .mob-nav-btn.active {
+    background: var(--gold-dim);
+    color: var(--gold-bright);
+  }
+
+  .mob-nav-icon {
+    font-size: 1.15rem;
+    line-height: 1.1;
+  }
+
+  .mob-nav-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .mob-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 20px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--emerald);
+    color: #06281e;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .subtitle {
+    display: none;
+  }
+
+  .msb-meta {
+    display: none;
   }
 }
 

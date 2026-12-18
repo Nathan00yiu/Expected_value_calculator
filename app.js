@@ -294,7 +294,9 @@ function calculateAll() {
       `${Math.max(1, parseInt(poolHitsInput.value, 10) || 1)} pool hits in ${pulls} pulls`;
     el('resEvCopies').textContent = evCopies.toFixed(2);
     el('resEvSub').textContent = poolRule === 'pool_all' ? `distinct targets expected` : `expected pool hits`;
-    el('resEvPulls').textContent = prevCum > 0.95 ? `${Math.round(evPulls)}` : `~${Math.round(evPulls)}+`;
+    const evText = prevCum > 0.95 ? `${Math.round(evPulls)}` : `~${Math.round(evPulls)}+`;
+    el('resEvPulls').textContent = evText;
+    updateMobileSummary(successPct, pulls, evText);
     el('m50').textContent = q50 ? `${q50} pulls` : '—';
     el('m80').textContent = q80 ? `${q80} pulls` : '—';
     el('m95').textContent = q95 ? `${q95} pulls` : '—';
@@ -397,7 +399,9 @@ function calculateAll() {
   el('resSuccessSub').textContent = `in ${pulls} pull${pulls === 1 ? '' : 's'} (${wantedPityHits} hit${wantedPityHits === 1 ? '' : 's'})`;
   el('resEvCopies').textContent = evCopies.toFixed(2);
   el('resEvSub').textContent = `out of ${wantedPityHits} wanted`;
-  el('resEvPulls').textContent = prevCum > 0.95 ? `${Math.round(evPulls)}` : `~${Math.round(evPulls)}+`;
+  const evText = prevCum > 0.95 ? `${Math.round(evPulls)}` : `~${Math.round(evPulls)}+`;
+  el('resEvPulls').textContent = evText;
+  updateMobileSummary(successPct, pulls, evText);
 
   el('m50').textContent = q50 ? `${q50} pulls` : '—';
   el('m80').textContent = q80 ? `${q80} pulls` : '—';
@@ -584,9 +588,11 @@ function renderLuckCharacters() {
     row.className = 'breakdown-item';
     row.innerHTML = `
       <span><strong>${escapeHtml(key)}</strong></span>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:6px;">
         <span class="field-hint">Got:</span>
-        <input type="number" class="rpg-input luck-char-count" data-name="${escapeHtml(key)}" min="0" max="100" value="${count}" style="width:76px;padding:6px 8px;" />
+        <button type="button" class="mobile-stepper-btn luck-step" data-delta="-1" aria-label="Decrease count">−</button>
+        <input type="number" inputmode="numeric" class="rpg-input luck-char-count" data-name="${escapeHtml(key)}" min="0" max="100" value="${count}" style="width:68px;padding:6px 8px;text-align:center;" />
+        <button type="button" class="mobile-stepper-btn luck-step" data-delta="1" aria-label="Increase count">+</button>
       </div>
     `;
     luckCharactersList.appendChild(row);
@@ -598,6 +604,16 @@ function renderLuckCharacters() {
       luckCounts[e.target.dataset.name] = Math.max(0, parseInt(e.target.value, 10) || 0);
       luckHitsInput.value = targets.reduce((s, t, i) => s + (luckCounts[t.name || `Target ${i + 1}`] || 0), 0);
       calculateLuck();
+    });
+  });
+
+  luckCharactersList.querySelectorAll('.luck-step').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const inp = e.currentTarget.parentElement.querySelector('.luck-char-count');
+      if (!inp) return;
+      const next = Math.max(0, Math.min(100, (parseInt(inp.value, 10) || 0) + Number(e.currentTarget.dataset.delta)));
+      inp.value = next;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
 }
@@ -739,6 +755,8 @@ function scheduleCalc() {
 
 function renderTargets() {
   targetsList.innerHTML = '';
+  const mobBadge = el('mobTargetBadge');
+  if (mobBadge) mobBadge.textContent = targets.length;
   const isComplex = parseInt(hardPityInput.value, 10) > 0 || parseInt(softPityInput.value, 10) > 0 || parseFloat(rateUpChanceInput.value) < 100;
 
   targets.forEach((tgt, idx) => {
@@ -751,11 +769,15 @@ function renderTargets() {
       </div>
       <div>
         <span class="mini-label">Copies</span>
-        <input type="number" class="rpg-input tgt-copies" data-id="${tgt.id}" min="1" max="20" value="${tgt.copies}" />
+        <div class="num-stepper">
+          <button type="button" class="mobile-stepper-btn tgt-copies-step" data-delta="-1" aria-label="Decrease copies">−</button>
+          <input type="number" inputmode="numeric" class="rpg-input tgt-copies" data-id="${tgt.id}" min="1" max="20" value="${tgt.copies}" />
+          <button type="button" class="mobile-stepper-btn tgt-copies-step" data-delta="1" aria-label="Increase copies">+</button>
+        </div>
       </div>
       <div>
         <span class="mini-label">Rate (%)</span>
-        <input type="number" class="rpg-input tgt-rate" data-id="${tgt.id}" min="0.01" max="100" step="0.01" value="${tgt.rate}" ${isComplex ? 'disabled title="Controlled by game banner rate"' : ''} />
+        <input type="number" inputmode="decimal" class="rpg-input tgt-rate" data-id="${tgt.id}" min="0.01" max="100" step="0.01" value="${tgt.rate}" ${isComplex ? 'disabled title="Controlled by game banner rate"' : ''} />
       </div>
       <button type="button" class="rpg-btn rpg-btn-danger tgt-remove" data-id="${tgt.id}" ${targets.length === 1 ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}>✕</button>
     `;
@@ -773,6 +795,15 @@ function renderTargets() {
     inp.addEventListener('input', (e) => {
       const t = targets.find((x) => x.id === Number(e.target.dataset.id));
       if (t) { t.copies = Math.max(1, parseInt(e.target.value, 10) || 1); scheduleCalc(); }
+    });
+  });
+  targetsList.querySelectorAll('.tgt-copies-step').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const inp = e.currentTarget.parentElement.querySelector('.tgt-copies');
+      if (!inp) return;
+      const next = Math.max(1, Math.min(20, (parseInt(inp.value, 10) || 1) + Number(e.currentTarget.dataset.delta)));
+      inp.value = next;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
   targetsList.querySelectorAll('.tgt-rate').forEach((inp) => {
@@ -909,6 +940,30 @@ function setKpiPct(elementId, pct) {
   node.classList.toggle('kpi-value-sm', text.length >= 9);
 }
 
+function updateMobileSummary(successPct, pulls, evText) {
+  const pctEl = el('msbPct');
+  const pullsEl = el('msbPulls');
+  const evEl = el('msbEv');
+  if (pctEl) pctEl.textContent = successPct >= 100 ? '100%' : `${successPct.toFixed(1)}%`;
+  if (pullsEl) pullsEl.textContent = `${pulls} pulls`;
+  if (evEl) evEl.textContent = `EV: ${evText}`;
+}
+
+function setMobileTab(tab) {
+  document.body.dataset.mobileTab = tab;
+  document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  if (tab === 'odds') {
+    tabOdds.click();
+  } else if (tab === 'luck') {
+    tabLuck.click();
+  }
+  if (window.matchMedia('(max-width: 960px)').matches) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
@@ -1032,7 +1087,35 @@ templatesModal.addEventListener('click', (e) => {
   if (e.target === templatesModal) templatesModal.classList.add('hidden');
 });
 
+// Mobile Navigation & Steppers
+document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setMobileTab(btn.dataset.tab));
+});
+
+const mobileSummaryBar = el('mobileSummaryBar');
+if (mobileSummaryBar) {
+  mobileSummaryBar.addEventListener('click', () => setMobileTab('odds'));
+}
+
+document.querySelectorAll('.mobile-stepper-btn[data-step-target]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const inp = el(btn.dataset.stepTarget);
+    if (!inp) return;
+    const min = inp.min !== '' ? Number(inp.min) : -Infinity;
+    const max = inp.max !== '' ? Number(inp.max) : Infinity;
+    const cur = parseInt(inp.value, 10) || 0;
+    const next = Math.max(min, Math.min(max, cur + Number(btn.dataset.step)));
+    inp.value = next;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+});
+
 // Init
+if (window.matchMedia('(max-width: 960px)').matches) {
+  const adv = el('advancedMechanics');
+  if (adv) adv.removeAttribute('open');
+  setMobileTab('setup');
+}
 applyPreset('custom');
 templateCount.textContent = loadTemplates().length;
 renderLuckCharacters();

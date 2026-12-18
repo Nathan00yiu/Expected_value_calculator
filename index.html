@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Arcane Summon Oracle — Gacha Expected Value Calculator</title>
   <link rel="icon" type="image/jpeg" href="icon.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -29,6 +29,20 @@
         </button>
       </div>
     </header>
+
+    <!-- MOBILE-ONLY LIVE SUMMARY BAR -->
+    <div id="mobileSummaryBar" class="mobile-summary-bar" role="button" tabindex="0" aria-label="View Odds Summary">
+      <div class="msb-main">
+        <span class="msb-label">Target Odds</span>
+        <strong id="msbPct" class="msb-pct">0.00%</strong>
+      </div>
+      <div class="msb-meta">
+        <span id="msbPulls">90 pulls</span>
+        <span class="msb-sep">•</span>
+        <span id="msbEv">EV: —</span>
+      </div>
+      <span class="msb-cta">Odds →</span>
+    </div>
 
     <main class="main-grid">
       <!-- LEFT COLUMN: CONFIGURATION -->
@@ -66,14 +80,24 @@
 
         <div class="form-group" id="poolHitsGroup">
           <label for="poolHitsInput">Total Hits Wanted (N)</label>
-          <input id="poolHitsInput" type="number" class="rpg-input" min="1" max="100" value="1" />
+          <div class="num-stepper">
+            <button type="button" class="mobile-stepper-btn" data-step-target="poolHitsInput" data-step="-1" aria-label="Decrease hits">−</button>
+            <input id="poolHitsInput" type="number" inputmode="numeric" class="rpg-input" min="1" max="100" value="1" />
+            <button type="button" class="mobile-stepper-btn" data-step-target="poolHitsInput" data-step="1" aria-label="Increase hits">+</button>
+          </div>
         </div>
 
         <!-- Pulls & Base Rate -->
         <div class="form-row">
           <div class="form-group">
             <label for="pullsInput">Total Pulls (Polls) Available</label>
-            <input id="pullsInput" type="number" class="rpg-input" min="1" max="5000" value="90" />
+            <div class="num-stepper">
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="-10" aria-label="Decrease pulls by 10">−10</button>
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="-1" aria-label="Decrease pulls by 1">−1</button>
+              <input id="pullsInput" type="number" inputmode="numeric" class="rpg-input" min="1" max="5000" value="90" />
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="1" aria-label="Increase pulls by 1">+1</button>
+              <button type="button" class="mobile-stepper-btn" data-step-target="pullsInput" data-step="10" aria-label="Increase pulls by 10">+10</button>
+            </div>
             <div class="quick-pills">
               <button type="button" class="pill-btn" data-pulls="10">10</button>
               <button type="button" class="pill-btn" data-pulls="50">50</button>
@@ -85,7 +109,7 @@
 
           <div class="form-group">
             <label for="baseRateInput">Base Target Rate (%)</label>
-            <input id="baseRateInput" type="number" class="rpg-input" min="0.01" max="100" step="0.01" value="1" />
+            <input id="baseRateInput" type="number" inputmode="decimal" class="rpg-input" min="0.01" max="100" step="0.01" value="1" />
             <p class="field-hint">Per-pull chance before pity/rate-up</p>
           </div>
         </div>
@@ -97,31 +121,35 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="currentPityInput">Current Pity Count</label>
-                <input id="currentPityInput" type="number" class="rpg-input" min="0" max="299" value="0" />
+                <div class="num-stepper">
+                  <button type="button" class="mobile-stepper-btn" data-step-target="currentPityInput" data-step="-1" aria-label="Decrease current pity">−</button>
+                  <input id="currentPityInput" type="number" inputmode="numeric" class="rpg-input" min="0" max="299" value="0" />
+                  <button type="button" class="mobile-stepper-btn" data-step-target="currentPityInput" data-step="1" aria-label="Increase current pity">+</button>
+                </div>
               </div>
               <div class="form-group">
                 <label for="softPityInput">Soft Pity Start (0 = None)</label>
-                <input id="softPityInput" type="number" class="rpg-input" min="0" max="300" value="0" />
+                <input id="softPityInput" type="number" inputmode="numeric" class="rpg-input" min="0" max="300" value="0" />
               </div>
               <div class="form-group">
                 <label for="hardPityInput">Hard Pity (0 = None)</label>
-                <input id="hardPityInput" type="number" class="rpg-input" min="0" max="300" value="0" />
+                <input id="hardPityInput" type="number" inputmode="numeric" class="rpg-input" min="0" max="300" value="0" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label for="softPityStepInput">Soft Pity +Rate / Pull (%)</label>
-                <input id="softPityStepInput" type="number" class="rpg-input" min="0" max="100" step="0.1" value="0" />
+                <input id="softPityStepInput" type="number" inputmode="decimal" class="rpg-input" min="0" max="100" step="0.1" value="0" />
               </div>
               <div class="form-group">
                 <label for="rateUpChanceInput">Featured Win Rate (%)</label>
-                <input id="rateUpChanceInput" type="number" class="rpg-input" min="1" max="100" step="0.1" value="100" />
+                <input id="rateUpChanceInput" type="number" inputmode="decimal" class="rpg-input" min="1" max="100" step="0.1" value="100" />
                 <p class="field-hint">100% = direct, 50% = 50/50</p>
               </div>
               <div class="form-group">
                 <label for="sparkInput">Spark Guarantee (0 = None)</label>
-                <input id="sparkInput" type="number" class="rpg-input" min="0" max="1000" value="0" />
+                <input id="sparkInput" type="number" inputmode="numeric" class="rpg-input" min="0" max="1000" value="0" />
               </div>
             </div>
 
@@ -235,7 +263,13 @@
           <div class="form-row">
             <div class="form-group">
               <label for="luckPullsInput">Pulls Used</label>
-              <input id="luckPullsInput" type="number" class="rpg-input" min="1" max="5000" value="50" />
+              <div class="num-stepper">
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="-10" aria-label="Decrease pulls used by 10">−10</button>
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="-1" aria-label="Decrease pulls used by 1">−</button>
+                <input id="luckPullsInput" type="number" inputmode="numeric" class="rpg-input" min="1" max="5000" value="50" />
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="1" aria-label="Increase pulls used by 1">+</button>
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckPullsInput" data-step="10" aria-label="Increase pulls used by 10">+10</button>
+              </div>
             </div>
             <div class="form-group">
               <label for="luckHitsInput">Total Targets Obtained</label>
@@ -285,6 +319,27 @@
         </div>
       </section>
     </main>
+
+    <!-- MOBILE-ONLY BOTTOM NAVIGATION -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mob-nav-btn active" data-tab="setup">
+        <span class="mob-nav-icon">⚔️</span>
+        <span class="mob-nav-label">Setup</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="targets">
+        <span class="mob-nav-icon">🎯</span>
+        <span class="mob-nav-label">Targets</span>
+        <span id="mobTargetBadge" class="mob-nav-badge">1</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="odds">
+        <span class="mob-nav-icon">✨</span>
+        <span class="mob-nav-label">Odds</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="luck">
+        <span class="mob-nav-icon">🍀</span>
+        <span class="mob-nav-label">Luck</span>
+      </button>
+    </nav>
   </div>
 
   <!-- SAVED TEMPLATES MODAL -->
