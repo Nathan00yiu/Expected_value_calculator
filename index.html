@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcane Summon Oracle — Gacha Expected Value Calculator</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-overlay"></div>
+
+  <div class="app-shell">
+    <header class="rpg-header">
+      <div class="header-crest">
+        <img src="icon.jpg" alt="Arcane Summon Oracle" class="header-icon" />
+      </div>
+      <div>
+        <h1>Arcane Summon Oracle</h1>
+        <p class="subtitle">Gacha Expected Value &amp; Probability Grimoire</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenTemplates" class="rpg-btn rpg-btn-secondary" type="button">
+          📜 Saved Templates (<span id="templateCount">0</span>)
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- LEFT COLUMN: CONFIGURATION -->
+      <section class="rpg-panel config-panel">
+        <div class="panel-title-bar">
+          <h2>⚔️ Summoning Parameters</h2>
+          <button id="btnSaveTemplate" class="rpg-btn rpg-btn-gold-outline" type="button">
+            💾 Save as Template
+          </button>
+        </div>
+
+        <!-- Game Preset Selector -->
+        <div class="form-group">
+          <label for="gamePreset">Realm / Game System</label>
+          <select id="gamePreset" class="rpg-input">
+            <option value="custom">Custom / Flat Rate (Default 1%)</option>
+            <option value="genshin">Genshin Impact (Soft Pity + 50/50 + Capturing Radiance)</option>
+            <option value="hsr">Honkai: Star Rail / ZZZ (Soft Pity 74 + 50/50)</option>
+            <option value="wuwa">Wuthering Waves (Soft Pity 66 + Hard 80 + 50/50)</option>
+            <option value="arknights">Arknights (2% Base + Soft Pity 51 + 50% Rate-Up)</option>
+            <option value="spark">Spark-Only Gacha (e.g. Blue Archive / Uma Musume)</option>
+            <option value="monsterstrike">Monster Strike (Multi-Target Shared Pool)</option>
+          </select>
+          <p id="presetDesc" class="field-hint"></p>
+        </div>
+
+        <div class="form-group" id="poolRuleGroup">
+          <label for="poolRuleSelect">Multi-Target Rule</label>
+          <select id="poolRuleSelect" class="rpg-input">
+            <option value="pool_hits" selected>Get N total hits from the pool</option>
+            <option value="pool_any">Shared Pool — Get at least 1 of ANY listed target</option>
+            <option value="pool_all">Shared Pool — Collect ALL distinct listed targets</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="poolHitsGroup">
+          <label for="poolHitsInput">Total Hits Wanted (N)</label>
+          <input id="poolHitsInput" type="number" class="rpg-input" min="1" max="100" value="1" />
+        </div>
+
+        <!-- Pulls & Base Rate -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pullsInput">Total Pulls (Polls) Available</label>
+            <input id="pullsInput" type="number" class="rpg-input" min="1" max="5000" value="90" />
+            <div class="quick-pills">
+              <button type="button" class="pill-btn" data-pulls="10">10</button>
+              <button type="button" class="pill-btn" data-pulls="50">50</button>
+              <button type="button" class="pill-btn" data-pulls="90">90</button>
+              <button type="button" class="pill-btn" data-pulls="180">180</button>
+              <button type="button" class="pill-btn" data-pulls="360">360</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="baseRateInput">Base Target Rate (%)</label>
+            <input id="baseRateInput" type="number" class="rpg-input" min="0.01" max="100" step="0.01" value="1" />
+            <p class="field-hint">Per-pull chance before pity/rate-up</p>
+          </div>
+        </div>
+
+        <!-- Advanced Pity & Guarantee Settings -->
+        <details id="advancedMechanics" class="rpg-accordion" open>
+          <summary>🔮 Pity, 50/50 &amp; Spark Mechanics</summary>
+          <div class="accordion-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="currentPityInput">Current Pity Count</label>
+                <input id="currentPityInput" type="number" class="rpg-input" min="0" max="299" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="softPityInput">Soft Pity Start (0 = None)</label>
+                <input id="softPityInput" type="number" class="rpg-input" min="0" max="300" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="hardPityInput">Hard Pity (0 = None)</label>
+                <input id="hardPityInput" type="number" class="rpg-input" min="0" max="300" value="0" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="softPityStepInput">Soft Pity +Rate / Pull (%)</label>
+                <input id="softPityStepInput" type="number" class="rpg-input" min="0" max="100" step="0.1" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="rateUpChanceInput">Featured Win Rate (%)</label>
+                <input id="rateUpChanceInput" type="number" class="rpg-input" min="1" max="100" step="0.1" value="100" />
+                <p class="field-hint">100% = direct, 50% = 50/50</p>
+              </div>
+              <div class="form-group">
+                <label for="sparkInput">Spark Guarantee (0 = None)</label>
+                <input id="sparkInput" type="number" class="rpg-input" min="0" max="1000" value="0" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="rpg-checkbox">
+                <input id="hasGuaranteeInput" type="checkbox" />
+                <span>Next SSR/5★ is Guaranteed Featured</span>
+              </label>
+              <label class="rpg-checkbox" id="radianceRow">
+                <input id="capturingRadianceInput" type="checkbox" />
+                <span>Capturing Radiance (Genshin 5.0+ Loss Protection)</span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Target Characters List -->
+        <div class="targets-section">
+          <div class="targets-header">
+            <h3>🎯 Target Characters</h3>
+            <div style="display:flex;gap:8px;">
+              <button id="btnAddTarget" class="rpg-btn rpg-btn-emerald" type="button">
+                + Add Target
+              </button>
+              <button id="btnCalculate" class="rpg-btn rpg-btn-gold-outline" type="button">
+                ⚔️ Calculate
+              </button>
+            </div>
+          </div>
+          <p class="field-hint">
+            Default is 1 target character. Add multiple targets or increase copies needed (e.g., C0 = 1, C2 = 3).
+          </p>
+          <div id="targetsList" class="targets-list"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RESULTS & VISUALIZATION -->
+      <section class="rpg-panel results-panel">
+        <div class="panel-title-bar">
+          <div class="tab-bar">
+            <button id="tabOdds" class="tab-btn active" type="button">✨ Odds Oracle</button>
+            <button id="tabLuck" class="tab-btn" type="button">🍀 Luck Calculator</button>
+          </div>
+          <span id="calcBadge" class="rpg-badge">Exact Math</span>
+        </div>
+
+        <div id="oddsView">
+
+        <!-- Primary KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-primary">
+            <span class="kpi-label">Chance to Get All Targets</span>
+            <span id="resSuccessPct" class="kpi-value">0.00%</span>
+            <span id="resSuccessSub" class="kpi-sub">in 90 pulls</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Expected Target Copies (EV)</span>
+            <span id="resEvCopies" class="kpi-value">0.00</span>
+            <span id="resEvSub" class="kpi-sub">average obtained</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Expected Pulls Needed</span>
+            <span id="resEvPulls" class="kpi-value">—</span>
+            <span id="resEvPullsSub" class="kpi-sub">mean cost for all targets</span>
+          </div>
+        </div>
+
+        <!-- Confidence Milestones -->
+        <div class="milestones-bar">
+          <div class="milestone">
+            <span class="m-label">50% Odds</span>
+            <span id="m50" class="m-val">—</span>
+          </div>
+          <div class="milestone">
+            <span class="m-label">80% Odds</span>
+            <span id="m80" class="m-val">—</span>
+          </div>
+          <div class="milestone">
+            <span class="m-label">95% Odds</span>
+            <span id="m95" class="m-val">—</span>
+          </div>
+          <div class="milestone">
+            <span class="m-label">Worst Case</span>
+            <span id="m100" class="m-val">—</span>
+          </div>
+        </div>
+
+        <!-- Probability Curve Chart -->
+        <div class="chart-box">
+          <div class="chart-header">
+            <h3>📈 Cumulative Probability Curve</h3>
+            <span class="chart-legend">Your Pulls Marked in Gold</span>
+          </div>
+          <canvas id="probChart" width="600" height="240"></canvas>
+        </div>
+
+        <!-- Target Breakdown Table -->
+        <div class="breakdown-box">
+          <h3>🛡️ Target-by-Target Odds</h3>
+          <div id="targetBreakdown" class="breakdown-list"></div>
+        </div>
+        </div><!-- end oddsView -->
+
+        <!-- LUCK CALCULATOR VIEW -->
+        <div id="luckView" class="hidden">
+          <p class="field-hint" style="margin-bottom: 14px;">
+            Already summoned? Enter how many pulls you used and how many target characters you got (uses your current game/rate settings on the left).
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="luckPullsInput">Pulls Used</label>
+              <input id="luckPullsInput" type="number" class="rpg-input" min="1" max="5000" value="50" />
+            </div>
+            <div class="form-group">
+              <label for="luckHitsInput">Total Targets Obtained</label>
+              <input id="luckHitsInput" type="number" class="rpg-input" min="0" max="100" value="1" readonly title="Auto-summed from characters below" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="targets-header">
+              <label>Characters Obtained (Count per Character)</label>
+              <button id="btnCalculateLuck" class="rpg-btn rpg-btn-gold-outline" type="button">
+                🍀 Calculate Luck
+              </button>
+            </div>
+            <div id="luckCharactersList" class="targets-list"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-primary">
+              <span class="kpi-label">Luck Rank</span>
+              <span id="luckRankText" class="kpi-value" style="font-size:1.25rem;">—</span>
+              <span id="luckPercentileSub" class="kpi-sub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Chance of ≥ Your Hits</span>
+              <span id="luckAtLeastPct" class="kpi-value">0.00%</span>
+              <span class="kpi-sub">top % luckiest</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Expected Hits in Pulls</span>
+              <span id="luckExpectedHits" class="kpi-value">0.00</span>
+              <span id="luckExactPctSub" class="kpi-sub">exact: 0.00%</span>
+            </div>
+          </div>
+
+          <div id="luckVerdictBox" class="luck-verdict-box"></div>
+
+          <div class="targets-section" style="margin-top: 16px;">
+            <div class="targets-header">
+              <h3>📜 Saved Luck Records</h3>
+              <button id="btnSaveLuck" class="rpg-btn rpg-btn-gold-outline" type="button">
+                💾 Save Luck Record
+              </button>
+            </div>
+            <div id="luckRecordsList" class="targets-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SAVED TEMPLATES MODAL -->
+  <div id="templatesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="rpg-panel modal-card">
+      <div class="panel-title-bar">
+        <h2>📜 Saved Summon Templates</h2>
+        <button id="btnCloseModal" class="rpg-btn rpg-btn-secondary" type="button">✕</button>
+      </div>
+      <div id="templatesList" class="templates-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
