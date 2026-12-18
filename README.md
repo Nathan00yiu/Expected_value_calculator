@@ -2,6 +2,8 @@
 
 An RPG-styled web application for calculating exact gacha pull probabilities, expected values, and summon luck percentiles across multiple games and banner systems.
 
+https://nathan00yiu.github.io/Expected_value_calculator/
+
 ## Features
 
 - **Exact Probability & Expected Value Engine**:
