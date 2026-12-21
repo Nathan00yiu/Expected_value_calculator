@@ -991,6 +991,32 @@ tabLuck.addEventListener('click', () => {
 
 luckPullsInput.addEventListener('input', calculateLuck);
 
+luckHitsInput.addEventListener('input', () => {
+  const targetTotal = Math.max(0, Math.min(100, parseInt(luckHitsInput.value, 10) || 0));
+  const keys = targets.map((t, i) => t.name || `Target ${i + 1}`);
+  const currentTotal = keys.reduce((s, k) => s + Math.max(0, parseInt(luckCounts[k], 10) || 0), 0);
+
+  if (targetTotal === 0) {
+    keys.forEach((k) => { luckCounts[k] = 0; });
+  } else if (targetTotal > currentTotal && keys.length > 0) {
+    luckCounts[keys[0]] = Math.max(0, parseInt(luckCounts[keys[0]], 10) || 0) + (targetTotal - currentTotal);
+  } else if (targetTotal < currentTotal) {
+    let rem = currentTotal - targetTotal;
+    for (let i = keys.length - 1; i >= 0 && rem > 0; i--) {
+      const cur = Math.max(0, parseInt(luckCounts[keys[i]], 10) || 0);
+      const take = Math.min(cur, rem);
+      luckCounts[keys[i]] = cur - take;
+      rem -= take;
+    }
+  }
+
+  luckCharactersList.querySelectorAll('.luck-char-count').forEach((inp) => {
+    const k = inp.dataset.name;
+    if (k !== undefined) inp.value = Math.max(0, parseInt(luckCounts[k], 10) || 0);
+  });
+  calculateLuck();
+});
+
 btnSaveLuck.addEventListener('click', () => {
   const gameName = PRESETS[gamePreset.value]?.name || 'Custom';
   const pulls = parseInt(luckPullsInput.value, 10) || 0;

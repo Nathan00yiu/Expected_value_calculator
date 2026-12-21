@@ -273,7 +273,11 @@
             </div>
             <div class="form-group">
               <label for="luckHitsInput">Total Targets Obtained</label>
-              <input id="luckHitsInput" type="number" class="rpg-input" min="0" max="100" value="1" readonly title="Auto-summed from characters below" />
+              <div class="num-stepper">
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckHitsInput" data-step="-1" aria-label="Decrease total targets obtained">−</button>
+                <input id="luckHitsInput" type="number" inputmode="numeric" class="rpg-input" min="0" max="100" value="1" title="Total targets obtained (auto-syncs with characters below)" />
+                <button type="button" class="mobile-stepper-btn" data-step-target="luckHitsInput" data-step="1" aria-label="Increase total targets obtained">+</button>
+              </div>
             </div>
           </div>
 
